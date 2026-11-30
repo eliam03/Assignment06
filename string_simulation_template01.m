@@ -10,7 +10,7 @@ function string_simulation_template01()
     
     dx = string_length/(num_masses+1);
     
-    mode = 3;
+    mode = 2;
     wrs = [1.22, 2.32, 3.21];
 
     amplitude_Uf = 0.1;
@@ -19,8 +19,8 @@ function string_simulation_template01()
     %list of x points (including the two endpoints)
     xlist = linspace(0,string_length,num_masses+2);
     
-    Uf_func = @(t_in) amplitude_Uf*cos(omega_Uf*t_in);
-    dUfdt_func = @(t_in) -omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
+    Uf_func = @(t_in) triangle_pulse(t_in, 1, 5);%amplitude_Uf*cos(omega_Uf*t_in);
+    dUfdt_func = @(t_in) triangle_pulse_derivative(t_in, 1, 5);%-omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
     
     %generate the struct
     string_params = struct();
@@ -38,31 +38,34 @@ function string_simulation_template01()
     
     
     %initial conditions
-    U0 = [0 0 0 0]';
-    dUdt0 = [0 0 0 0]';
+    U0 = zeros(num_masses, 1);
+    size(U0)
+    dUdt0 = zeros(num_masses, 1);
+    size(dUdt0)
     V0 = [U0;dUdt0];
+    size(V0)
     
     tspan = linspace(0,30,1000);
     
     %run the integration
-    [tlist, Vlist] = ode45(my_rate_func,tspan,V0)
+    [tlist, Vlist] = ode45(my_rate_func,tspan,V0);
 
     % modal analysis bit
     [M_mat, K_mat] = construct_2nd_order_matrices(string_params);
     %Use MATLAB to solve the generalized eigenvalue problem
-    [Ur_mat,lambda_mat] = eig(K_mat,M_mat)
+    [Ur_mat,lambda_mat] = eig(K_mat,M_mat);
 
     % mode shape 1
     U1 = Ur_mat(:, 1);
-    wr1 = sqrt(lambda_mat(1, 1))
+    wr1 = sqrt(lambda_mat(1, 1));
 
     % mode shape 1
     U2 = Ur_mat(:, 2);
-    wr2 = sqrt(lambda_mat(2, 2))
+    wr2 = sqrt(lambda_mat(2, 2));
 
     % mode shape 1
     U3 = Ur_mat(:, 3);
-    wr3 = sqrt(lambda_mat(3, 3))
+    wr3 = sqrt(lambda_mat(3, 3));
 
     wreal = [wr1, wr2, wr3];
 
@@ -75,7 +78,7 @@ function string_simulation_template01()
     open(writerObj);
 
     subplot(2, 1, 1)
-    wr = wreal(mode)
+    wr = wreal(mode);
     ylist = [0; Vlist(end,1:num_masses)'; Uf_func(tlist(end));];
     plot(xlist, ylist, "b")
 
@@ -93,7 +96,7 @@ function string_simulation_template01()
 
     y_initial = [0; U_initial; Uf_func(tlist(1))];
 
-    string_plot = plot(xlist, y_initial, 'k-o', 'LineWidth',2, 'MarkerSize',12, 'MarkerFaceColor','r');
+    string_plot = plot(xlist, y_initial, 'k-o', 'LineWidth',2, 'MarkerSize',1, 'MarkerFaceColor','r');
 
     % Keep axes fixed during animation
     xlim([0 string_length]);
@@ -112,7 +115,6 @@ function string_simulation_template01()
 
         % Right boundary displacement
         Uf_current = Uf_func(tlist(frame));
-
         % Complete string:
         % fixed left endpoint + masses + moving right endpoint
         y_current = [0; U_current; Uf_current];
