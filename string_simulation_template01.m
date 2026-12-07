@@ -108,8 +108,11 @@ function string_simulation_template01()
     ylim([-y_n y_n]);
     points = zeros(1, length(tlist));
 
+    rho = total_mass/string_length;  
+    wavespeed = sqrt(tension_force/rho);
     L = string_params.L;
-    c = sqrt(string_params.Tf/(string_params.M/L)); % ??? 
+    rho = string_params.M/L;
+    c = sqrt(string_params.Tf/rho) % ??? 
     % Animation
 
     for frame = 1:length(tlist)
@@ -125,10 +128,10 @@ function string_simulation_template01()
         end
 
         line = xline(x);
+        
 
         % Displacements of all n masses
         U_current = Vlist(frame,1:num_masses)';
-        
 
         % Right boundary displacement
         Uf_current = Uf_func(tlist(frame));

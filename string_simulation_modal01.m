@@ -2,15 +2,15 @@ function string_simulation_modal01()
     close all; clf;
 
     % System Parameters
-    num_masses = 4;
-    total_mass = 150;
+    num_masses = 500;
+    total_mass = 10;
     tension_force = total_mass*9.81;
     string_length = 50;
-    damping_coeff = 0.001;
+    damping_coeff = 1;
     
     dx = string_length/(num_masses+1);
     
-    mode = 1;
+    mode = 2;
     wrs = [1.22, 2.32, 3.21];
 
     amplitude_Uf = 0.1;
@@ -38,31 +38,31 @@ function string_simulation_modal01()
     
     
     %initial conditions
-    U0 = [0 0 0 0]';
-    dUdt0 = [0 0 0 0]';
+    U0 = zeros(string_params.n, 1);
+    dUdt0 = zeros(string_params.n, 1);
     V0 = [U0;dUdt0];
     
     tspan = linspace(0,30,1000);
     
     %run the integration
-    [tlist, Vlist] = ode45(my_rate_func,tspan,V0)
+    [tlist, Vlist] = ode45(my_rate_func,tspan,V0);
 
     % modal analysis bit
     [M_mat, K_mat] = construct_2nd_order_matrices(string_params);
     %Use MATLAB to solve the generalized eigenvalue problem
-    [Ur_mat,lambda_mat] = eig(K_mat,M_mat)
+    [Ur_mat,lambda_mat] = eig(K_mat,M_mat);
 
     % mode shape 1
     U1 = Ur_mat(:, 1);
-    wr1 = sqrt(lambda_mat(1, 1))
+    wr1 = sqrt(lambda_mat(1, 1));
 
     % mode shape 1
     U2 = Ur_mat(:, 2);
-    wr2 = sqrt(lambda_mat(2, 2))
+    wr2 = sqrt(lambda_mat(2, 2));
 
     % mode shape 1
     U3 = Ur_mat(:, 3);
-    wr3 = sqrt(lambda_mat(3, 3))
+    wr3 = sqrt(lambda_mat(3, 3));
 
     wreal = [wr1, wr2, wr3];
 
@@ -203,7 +203,7 @@ for frame = 1:length(tlist)
     % Include both endpoints
     y_current = [0;
                  U_current;
-                 Uf_current];
+                 Uf_current]
 
     % Update lower subplot
     set(string_plot, ...
