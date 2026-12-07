@@ -3,9 +3,9 @@ function string_simulation_template01()
 
     % System Parameters
     num_masses = 500;
-    total_mass = 150;
-    tension_force = 9.81;
-    string_length = 50;
+    total_mass = 5;
+    tension_force = 10;
+    string_length = 10;
     damping_coeff = 0.001;
     
     dx = string_length/(num_masses+1);
@@ -56,6 +56,7 @@ function string_simulation_template01()
     [M_mat, K_mat] = construct_2nd_order_matrices(string_params);
     %Use MATLAB to solve the generalized eigenvalue problem
     [Ur_mat,lambda_mat] = eig(K_mat,M_mat);
+    y = size(Ur_mat)
 
     % mode shape 1
     U1 = Ur_mat(:, 1);
@@ -107,14 +108,11 @@ function string_simulation_template01()
     y_n = 6;
     ylim([-y_n y_n]);
     points = zeros(1, length(tlist));
-
-    rho = total_mass/string_length;  
-    wavespeed = sqrt(tension_force/rho);
     L = string_params.L;
     rho = string_params.M/L;
-    c = sqrt(string_params.Tf/rho) % ??? 
-    % Animation
+    c = sqrt(string_params.Tf/rho); % ??? 
 
+    % Animation
     for frame = 1:length(tlist)
 
         %short blurb showing how to find x-coord of tracking line
@@ -126,7 +124,6 @@ function string_simulation_template01()
         if x > L
             x = 2*L - x;
         end
-
         line = xline(x);
         
 
@@ -135,13 +132,9 @@ function string_simulation_template01()
 
         % Right boundary displacement
         Uf_current = Uf_func(tlist(frame));
-        points(frame) = Uf_current;
         % Complete string:
         % fixed left endpoint + masses + moving right endpoint
         y_current = [0; U_current; Uf_current];
-        % 
-        % text = "t: " + frame + ", x = " + U_current + ", c = 1";
-        % a = annotation("textbox",String=text)
 
         % Update the string
         set(string_plot, 'XData',xlist, 'YData',y_current);

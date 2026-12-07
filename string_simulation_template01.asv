@@ -3,9 +3,9 @@ function string_simulation_template01()
 
     % System Parameters
     num_masses = 500;
-    total_mass = 150;
-    tension_force = 9.81;
-    string_length = 50;
+    total_mass = 5;
+    tension_force = 10;
+    string_length = 10;
     damping_coeff = 0.001;
     
     dx = string_length/(num_masses+1);
@@ -107,16 +107,12 @@ function string_simulation_template01()
     y_n = 6;
     ylim([-y_n y_n]);
     points = zeros(1, length(tlist));
-
-    rho = total_mass/string_length;  
-    wavespeed = sqrt(tension_force/rho);
     L = string_params.L;
     rho = string_params.M/L;
     c = sqrt(string_params.Tf/rho); % ??? 
 
-    tracking_line = plot([0 0],[-y_n y_n],'r-.','Linewidth', 1.5);
+    Us = []
     % Animation
-
     for frame = 1:length(tlist)
 
         %short blurb showing how to find x-coord of tracking line
@@ -128,27 +124,24 @@ function string_simulation_template01()
         if x > L
             x = 2*L - x;
         end
-
-        % line = xline(x);
-        set(tracking_line,'XData',[x x]);
+        line = xline(x);
         
 
         % Displacements of all n masses
-        % U_current = Vlist(frame,1:num_masses)';
-        set(string_plot,'YData', Ucurr(i,:));
+        U_current = Vlist(frame,1:num_masses)';
 
         % Right boundary displacement
-        % Uf_current = Uf_func(tlist(frame));
-        % points(frame) = Uf_current;
+        Uf_current = Uf_func(tlist(frame));
+        points(frame) = Uf_current;
         % Complete string:
         % fixed left endpoint + masses + moving right endpoint
-        % y_current = [0; U_current; Uf_current];
+        y_current = [0; U_current; Uf_current];
         % 
         % text = "t: " + frame + ", x = " + U_current + ", c = 1";
         % a = annotation("textbox",String=text)
 
         % Update the string
-        % set(string_plot, 'XData',xlist, 'YData',y_current);
+        set(string_plot, 'XData',xlist, 'YData',y_current);
 
         title(sprintf('Traveling Wave', 'Interpreter','latex'));
         drawnow;
