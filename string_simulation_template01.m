@@ -2,9 +2,9 @@ function string_simulation_template01()
     close all; clf;
 
     % System Parameters
-    num_masses = 4;
+    num_masses = 500;
     total_mass = 150;
-    tension_force = total_mass*9.81;
+    tension_force = 9.81;
     string_length = 50;
     damping_coeff = 0.001;
     
@@ -19,8 +19,10 @@ function string_simulation_template01()
     %list of x points (including the two endpoints)
     xlist = linspace(0,string_length,num_masses+2);
     
-    Uf_func = @(t_in) triangle_pulse(t_in, 1, 5);%amplitude_Uf*cos(omega_Uf*t_in);
-    dUfdt_func = @(t_in) triangle_pulse_derivative(t_in, 1, 5);%-omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
+    w = 1;
+    h = 5;
+    Uf_func = @(t_in) triangle_pulse(t_in, w, h);%amplitude_Uf*cos(omega_Uf*t_in);
+    dUfdt_func = @(t_in) triangle_pulse_derivative(t_in, w, h);%-omega_Uf*amplitude_Uf*sin(omega_Uf*t_in);
     
     %generate the struct
     string_params = struct();
@@ -71,18 +73,18 @@ function string_simulation_template01()
 
 % Animation
 
-    fname = 'vibrating_string_animation.avi';
+    fname = 'traveling_animation.avi';
 
     writerObj = VideoWriter(fname);
     writerObj.FrameRate = 30;
     open(writerObj);
 
-    subplot(2, 1, 1)
-    wr = wreal(mode);
-    ylist = [0; Vlist(end,1:num_masses)'; Uf_func(tlist(end));];
-    plot(xlist, ylist, "b")
+    % subplot(2, 1, 1)
+    % wr = wreal(mode);
+    % ylist = [0; Vlist(end,1:num_masses)'; Uf_func(tlist(end));];
+    % plot(xlist, ylist, "b")
 
-    fig1 = subplot(2, 1, 2);
+    fig1 = figure(); %subplot(2, 1, 2);
 
     xlabel('Position Along the String ($x$) (-)', 'Interpreter','latex');
     ylabel('Transverse Displacement $u(x,t) (-)$', 'Interpreter','latex');
@@ -104,30 +106,50 @@ function string_simulation_template01()
     % Choose y limits based on the expected motion
     y_n = 6;
     ylim([-y_n y_n]);
+    points = zeros(1, length(tlist));
 
-
+    L = string_params.L;
+    c = sqrt(string_params.Tf/(string_params.M/L)); % ??? 
     % Animation
 
     for frame = 1:length(tlist)
 
+        %short blurb showing how to find x-coord of tracking line
+        %x = x-coord of tracking line, t = current time
+        %c = wave speed, w = pulse width (in time), L = string length
+        
+        x = L-c*frame+.5*w*c;
+        x = mod(x,2*L);
+        if x > L
+            x = 2*L - x;
+        end
+
+        line = xline(x);
+
         % Displacements of all n masses
         U_current = Vlist(frame,1:num_masses)';
+        
 
         % Right boundary displacement
         Uf_current = Uf_func(tlist(frame));
+        points(frame) = Uf_current;
         % Complete string:
         % fixed left endpoint + masses + moving right endpoint
         y_current = [0; U_current; Uf_current];
+        % 
+        % text = "t: " + frame + ", x = " + U_current + ", c = 1";
+        % a = annotation("textbox",String=text)
 
         % Update the string
         set(string_plot, 'XData',xlist, 'YData',y_current);
 
-        title(sprintf('Vibrating String Simulation', 'Interpreter','latex'));
+        title(sprintf('Traveling Wave', 'Interpreter','latex'));
         drawnow;
 
         % Capture and save frame
         current_frame = getframe(fig1);
         writeVideo(writerObj,current_frame);
+        delete(line)
     end
     close(writerObj);
 end
