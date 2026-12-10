@@ -2,7 +2,7 @@ function frequency_comparison()
     close all;
 
     % System Parameters
-    total_mass = 10;
+    total_mass = 1;
     tension_force = total_mass*9.81;
     string_length = 50;
 
@@ -10,8 +10,8 @@ function frequency_comparison()
     N_low = 5;
     N_high = 100;
 
-    % Compare the same harmonics in both plots
-    num_modes = 5;
+    % Have the smae number of modes and masses
+    num_modes = [N_low N_high];
 
     %String Properties (density and wave speed)
     rho = total_mass/string_length;
@@ -50,10 +50,10 @@ function frequency_comparison()
 
         %data to plot
         % Harmonic index: n = 1, 2, 3, ...
-        harmonic_index = (1:num_modes)';
+        harmonic_index = (1:num_modes(j))';
 
         % Keep only the first modes
-        omega_discrete = omega_discrete(1:num_modes);
+        omega_discrete = omega_discrete(1:num_modes(j));
 
         % Continuous resonant frequencies
         omega_continuous = c_wave*harmonic_index*pi/string_length;
@@ -73,9 +73,9 @@ function frequency_comparison()
         title(sprintf('$N=%d$ Masses',N),'Interpreter','latex','FontSize',14);
         legend('Continuous','Discrete','Interpreter','latex','FontSize',11,'Location','northwest');
 
-        grid on;
         set(ax, 'TickLabelInterpreter','latex', 'FontSize',11);
-        xticks(1:num_modes);
+        %xticks(1:num_modes(j));
+        grid on;
 
     end
 
